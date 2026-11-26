@@ -17,19 +17,24 @@ plot_files = {
 	'q3_rc_frequency_beta_comparison.png'
 };
 
+% Run from anywhere: scripts resolve data/, figures/ and results/ from the repo root.
+scriptdir = fileparts(mfilename('fullpath'));
+figdir = fullfile(fileparts(scriptdir), 'figures');
+
 for k = 1:numel(plot_files)
-	if exist(plot_files{k}, 'file') == 2
-		delete(plot_files{k});
+	f = fullfile(figdir, plot_files{k});
+	if exist(f, 'file') == 2
+		delete(f);
 	end
 end
 
 fprintf('\n=== Running solve_q1_quantizer.m ===\n');
-run('solve_q1_quantizer.m');
+run(fullfile(fileparts(mfilename('fullpath')), 'solve_q1_quantizer.m'));  % path recomputed: each script calls clear
 
 fprintf('\n=== Running solve_q2_radar.m ===\n');
-run('solve_q2_radar.m');
+run(fullfile(fileparts(mfilename('fullpath')), 'solve_q2_radar.m'));  % path recomputed: each script calls clear
 
 fprintf('\n=== Running solve_q3_rc_plots.m ===\n');
-run('solve_q3_rc_plots.m');
+run(fullfile(fileparts(mfilename('fullpath')), 'solve_q3_rc_plots.m'));  % path recomputed: each script calls clear
 
 fprintf('\nAll MATLAB scripts finished.\n');

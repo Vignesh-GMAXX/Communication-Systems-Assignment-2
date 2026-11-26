@@ -2,7 +2,13 @@ clear;
 clc;
 close all;
 
-workdir = fileparts(mfilename('fullpath'));
+% Paths are relative to the repository root (this script lives in matlab/).
+rootdir = fileparts(fileparts(mfilename('fullpath')));
+datadir = fullfile(rootdir, 'data');      % input datasets (.mat)
+figdir  = fullfile(rootdir, 'figures');   % generated plots (.png)
+resdir  = fullfile(rootdir, 'results');   % generated summaries (.mat)
+if ~exist(figdir, 'dir'), mkdir(figdir); end
+if ~exist(resdir, 'dir'), mkdir(resdir); end
 
 bits = 8;
 gamma = linspace(0.5, 7.0, 500);
@@ -23,7 +29,7 @@ xlabel('Loading factor gamma = Vmax/sigma');
 ylabel('Noise power');
 title('Q1: Theoretical quantization-noise components');
 legend({'Theoretical granular noise', 'Theoretical overload noise', 'Theoretical total noise', 'gamma opt'}, 'Location', 'best');
-saveas(f1, fullfile(workdir, 'q1_theoretical_noise_vs_gamma.png'));
+saveas(f1, fullfile(figdir, 'q1_theoretical_noise_vs_gamma.png'));
 close(f1);
 
 f2 = figure('Visible', 'off');
@@ -34,7 +40,7 @@ xlabel('Loading factor gamma = Vmax/sigma');
 ylabel('Theoretical SQNR (dB)');
 title('Q1: Theoretical SQNR vs loading factor');
 legend({'Theoretical SQNR', 'gamma opt'}, 'Location', 'best');
-saveas(f2, fullfile(workdir, 'q1_theoretical_sqnr_vs_gamma.png'));
+saveas(f2, fullfile(figdir, 'q1_theoretical_sqnr_vs_gamma.png'));
 close(f2);
 
 q1_summary = struct();
@@ -43,7 +49,7 @@ q1_summary.gamma_opt_theory = gamma_opt;
 q1_summary.sqnr_opt_theory_db = sqnr_theory_db(idx_opt);
 q1_summary.ofdm_dataset_found = false;
 
-ofdm_path = find_ofdm_mat(workdir);
+ofdm_path = find_ofdm_mat(datadir);
 if ~isempty(ofdm_path)
     x = load_first_vector_from_mat(ofdm_path);
     x = x - mean(x);
@@ -68,7 +74,7 @@ if ~isempty(ofdm_path)
     ylabel('SQNR (dB)');
     title('Q1: Theoretical vs empirical SQNR');
     legend({'Theoretical SQNR', 'Empirical SQNR (OFDM dataset)', 'Theory gamma opt', 'Empirical gamma opt'}, 'Location', 'best');
-    saveas(f3, fullfile(workdir, 'q1_theory_vs_empirical_sqnr.png'));
+    saveas(f3, fullfile(figdir, 'q1_theory_vs_empirical_sqnr.png'));
     close(f3);
 
     q1_summary.ofdm_dataset_found = true;
@@ -78,7 +84,7 @@ if ~isempty(ofdm_path)
     q1_summary.sqnr_opt_empirical_db = sqnr_emp_db(idx_emp);
 end
 
-save(fullfile(workdir, 'q1_summary.mat'), 'q1_summary');
+save(fullfile(resdir, 'q1_summary.mat'), 'q1_summary');
 disp('Q1 summary:');
 disp(q1_summary);
 
@@ -116,7 +122,7 @@ function ofdm_file = find_ofdm_mat(workdir)
     for i = 1:numel(mats)
         name = lower(strrep(mats(i).name, '_', ' '));
         if contains(name, 'ofdm') && contains(name, 'dataset')
-            ofdm_file = mats(i).name;
+            ofdm_file = fullfile(workdir, mats(i).name);
             return;
         end
     end

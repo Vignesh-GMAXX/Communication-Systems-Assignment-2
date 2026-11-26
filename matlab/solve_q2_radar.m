@@ -2,15 +2,21 @@ clear;
 clc;
 close all;
 
-workdir = fileparts(mfilename('fullpath'));
+% Paths are relative to the repository root (this script lives in matlab/).
+rootdir = fileparts(fileparts(mfilename('fullpath')));
+datadir = fullfile(rootdir, 'data');      % input datasets (.mat)
+figdir  = fullfile(rootdir, 'figures');   % generated plots (.png)
+resdir  = fullfile(rootdir, 'results');   % generated summaries (.mat)
+if ~exist(figdir, 'dir'), mkdir(figdir); end
+if ~exist(resdir, 'dir'), mkdir(resdir); end
 
-radar_path = find_radar_mat(workdir);
+radar_path = find_radar_mat(datadir);
 if isempty(radar_path)
     summary = struct();
     summary.radar_dataset_found = false;
-    summary.message = 'Place cazac_radar_dataset.mat (or similar name) in workspace root.';
+    summary.message = 'Place cazac_radar_dataset.mat (or similar name) in the data/ folder.';
 
-    save(fullfile(workdir, 'q2_summary.mat'), 'summary');
+    save(fullfile(resdir, 'q2_summary.mat'), 'summary');
     disp('Q2 summary:');
     disp(summary);
     return;
@@ -79,7 +85,7 @@ xlabel('Lag (samples)');
 ylabel('|Cross-correlation| (dB, normalized)');
 title('Q2 Receiver A: Raw cross-correlation');
 legend({'Receiver A', 'Peak lag'}, 'Location', 'best');
-saveas(f1, fullfile(workdir, 'q2_receiver_A_xcorr_db.png'));
+saveas(f1, fullfile(figdir, 'q2_receiver_A_xcorr_db.png'));
 close(f1);
 
 f2 = figure('Visible', 'off');
@@ -91,7 +97,7 @@ xlabel('Lag (samples)');
 ylabel('|Cross-correlation| (dB, normalized)');
 title('Q2 Receiver B: Whitened matched filter');
 legend({'Receiver B', 'Peak lag'}, 'Location', 'best');
-saveas(f2, fullfile(workdir, 'q2_receiver_B_xcorr_db.png'));
+saveas(f2, fullfile(figdir, 'q2_receiver_B_xcorr_db.png'));
 close(f2);
 
 f3 = figure('Visible', 'off');
@@ -102,7 +108,7 @@ xlabel('Normalized frequency (cycles/sample)');
 ylabel('PSD (dB, normalized)');
 title('Q2: Clutter PSD before and after pre-whitening');
 legend({'Raw clutter v[n]', 'Whitened clutter v_w[n]'}, 'Location', 'best');
-saveas(f3, fullfile(workdir, 'q2_psd_before_after_whitening.png'));
+saveas(f3, fullfile(figdir, 'q2_psd_before_after_whitening.png'));
 close(f3);
 
 f4 = figure('Visible', 'off');
@@ -115,7 +121,7 @@ xlabel('Lag (samples)');
 ylabel('|Cross-correlation| (dB, normalized)');
 title('Q2: Receiver A vs Receiver B comparison');
 legend({'Receiver A (raw)', 'Receiver B (whitened)', 'Detected lag'}, 'Location', 'best');
-saveas(f4, fullfile(workdir, 'q2_receivers_overlay_db.png'));
+saveas(f4, fullfile(figdir, 'q2_receivers_overlay_db.png'));
 close(f4);
 
 % Additional plot 1: show only lag window [1, 1000] in absolute dB
@@ -149,7 +155,7 @@ xlabel('Lag');
 ylabel('Magnitude (dB)');
 title('Receiver B: Optimal Whitened Matched Filter Output');
 
-saveas(f5, fullfile(workdir, 'q2_receivers_window_1_1000_db.png'));
+saveas(f5, fullfile(figdir, 'q2_receivers_window_1_1000_db.png'));
 close(f5);
 
 % Additional plot 2: PSD in normalized rad/sample (x in [-pi, pi])
@@ -162,7 +168,7 @@ xlabel('Normalized Frequency (\times \pi rad/sample)');
 ylabel('Power/Frequency (dB/(rad/sample))');
 title('Power Spectral Density: Raw vs. Whitened Signal');
 legend({'Raw Signal r[n] (Colored Clutter)', 'Whitened Signal r_w[n] (Flattened)'}, 'Location', 'northeast');
-saveas(f6, fullfile(workdir, 'q2_psd_raw_vs_whitened_rad.png'));
+saveas(f6, fullfile(figdir, 'q2_psd_raw_vs_whitened_rad.png'));
 close(f6);
 
 % Additional plot 3: extended lag axis with zero padding outside valid lags
@@ -198,7 +204,7 @@ xlabel('Lag');
 ylabel('Magnitude (dB)');
 title('Receiver B: Optimal Whitened Matched Filter Output');
 
-saveas(f7, fullfile(workdir, 'q2_receivers_extended_lag_db.png'));
+saveas(f7, fullfile(figdir, 'q2_receivers_extended_lag_db.png'));
 close(f7);
 
 summary = struct();
@@ -221,7 +227,7 @@ summary.generated_plot_files = {
     'q2_receivers_extended_lag_db.png'
 };
 
-save(fullfile(workdir, 'q2_summary.mat'), 'summary');
+save(fullfile(resdir, 'q2_summary.mat'), 'summary');
 disp('Q2 summary:');
 disp(summary);
 
@@ -232,7 +238,7 @@ function radar_file = find_radar_mat(workdir)
     for i = 1:numel(mats)
         name = lower(strrep(mats(i).name, '_', ' '));
         if contains(name, 'cazac') && contains(name, 'radar') && contains(name, 'dataset')
-            radar_file = mats(i).name;
+            radar_file = fullfile(workdir, mats(i).name);
             return;
         end
     end

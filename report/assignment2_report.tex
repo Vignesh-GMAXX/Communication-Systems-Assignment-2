@@ -4,6 +4,7 @@
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{graphicx}
+\graphicspath{{../figures/}}
 \usepackage{float}
 \usepackage{placeins}
 \usepackage{tikz}
@@ -691,7 +692,7 @@ Extreme cases:
 From these plots, the design tradeoff is visually clear: smaller $\beta$ compresses bandwidth but increases time-domain ringing, while larger $\beta$ relaxes spectral compactness and yields faster temporal decay.
 
 \section*{How to Reproduce Results}
-Run from assignment folder: \texttt{run('run\_all.m')}.
+From the repository root run \texttt{run('matlab/run\_all.m')}. Inputs are read from \texttt{data/}, plots are written to \texttt{figures/} and summaries to \texttt{results/}.
 
 Current workspace status:
 \begin{itemize}

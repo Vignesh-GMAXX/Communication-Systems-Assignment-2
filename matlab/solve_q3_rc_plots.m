@@ -2,7 +2,10 @@ clear;
 clc;
 close all;
 
-workdir = fileparts(mfilename('fullpath'));
+% Paths are relative to the repository root (this script lives in matlab/).
+rootdir = fileparts(fileparts(mfilename('fullpath')));
+figdir  = fullfile(rootdir, 'figures');   % generated plots (.png)
+if ~exist(figdir, 'dir'), mkdir(figdir); end
 
 T = 1;
 beta_list = [0, 0.25, 0.5, 1.0];
@@ -22,7 +25,7 @@ xlabel('t/T');
 ylabel('h_{RC}(t)');
 title('Q3: Raised-cosine impulse response for different \beta');
 legend({'\beta=0', '\beta=0.25', '\beta=0.5', '\beta=1.0'}, 'Location', 'best');
-saveas(f1, fullfile(workdir, 'q3_rc_impulse_beta_comparison.png'));
+saveas(f1, fullfile(figdir, 'q3_rc_impulse_beta_comparison.png'));
 close(f1);
 
 % Frequency-domain RC response comparison
@@ -38,7 +41,7 @@ ylabel('H_{RC}(f)');
 title('Q3: Raised-cosine spectrum for different \beta');
 legend({'\beta=0', '\beta=0.25', '\beta=0.5', '\beta=1.0'}, 'Location', 'best');
 axis([-1.2 1.2 -0.05 1.05]);
-saveas(f2, fullfile(workdir, 'q3_rc_frequency_beta_comparison.png'));
+saveas(f2, fullfile(figdir, 'q3_rc_frequency_beta_comparison.png'));
 close(f2);
 
 fprintf('Generated Q3 figures:\n');

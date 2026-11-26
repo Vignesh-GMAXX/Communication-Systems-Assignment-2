@@ -4,3 +4,20 @@ __pycache__/
 *.pyo
 *.pyd
 *.log
+
+# LaTeX build products
+*.aux
+*.fls
+*.fdb_latexmk
+*.out
+*.synctex.gz
+*.toc
+
+# MATLAB
+*.asv
+*.m~
+slprj/
+
+# OS
+.DS_Store
+Thumbs.db
